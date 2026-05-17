@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  flux:
+    build: .
+    container_name: flux-runner
+    volumes:
+      - ./workspace:/workspace
+      - /var/run/docker.sock:/var/run/docker.sock
+    working_dir: /workspace
+    command: ["help"]
+
+  # Örnek: Node.js projesi için Flux
+  flux-node:
+    build: .
+    container_name: flux-node
+    volumes:
+      - ./examples/node-project:/workspace
+    working_dir: /workspace
+    command: ["build"]
+
+  # Örnek: Rust projesi için Flux
+  flux-rust:
+    build: .
+    container_name: flux-rust
+    volumes:
+      - ./examples/rust-project:/workspace
+    working_dir: /workspace
+    command: ["build"]

@@ -1,0 +1,29 @@
+# Node.js Project - Flux Workflow
+
+install:
+  command: "npm install"
+  description: "Bağımlılıkları yükle"
+  runner: "npm"
+
+build:
+  command: "npm run build"
+  description: "Production build al"
+  runner: "npm"
+  depends_on: ["install"]
+
+test:
+  command: "npm test"
+  description: "Testleri çalıştır"
+  runner: "npm"
+  depends_on: ["install"]
+
+lint:
+  command: "npm run lint"
+  description: "Lint kontrolü"
+  runner: "npm"
+
+dev:
+  command: "npm run dev"
+  description: "Geliştirme sunucusu"
+  runner: "npm"
+  pre_hook: "echo 'Starting dev server...'"

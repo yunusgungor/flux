@@ -1,0 +1,35 @@
+# Rust Project - Flux Workflow
+
+check:
+  command: "cargo check"
+  description: "Hızlı derleme kontrolü"
+  runner: "cargo"
+
+build:
+  command: "cargo build --release"
+  description: "Release build al"
+  runner: "cargo"
+  depends_on: ["check"]
+
+test:
+  command: "cargo test"
+  description: "Testleri çalıştır"
+  runner: "cargo"
+  depends_on: ["check"]
+
+clippy:
+  command: "cargo clippy"
+  description: "Clippy lint kontrolü"
+  runner: "cargo"
+
+fmt:
+  command: "cargo fmt"
+  description: "Kodu formatla"
+  runner: "cargo"
+
+doc:
+  command: "cargo doc --open"
+  description: "Dokümantasyon oluştur"
+  runner: "cargo"
+  depends_on: ["build"]
+  post_hook: "echo 'Documentation built'"
