@@ -5,62 +5,42 @@
 - [x] 8 iterasyon (v0.0.4 - v0.5.2)
 - [x] 8 Git tag
 - [x] MIT LICENSE
-- [x] README.md
+- [x] README.md (modern & kompakt)
 - [x] Cargo.toml metadata
 - [x] Docker image (flux-runner:v0.5.2)
-- [x] crates.io paketi (hazır - yayın bekleniyor)
-- [x] Local git repo hazır
+- [x] GitHub repo oluşturuldu (https://github.com/yunusgungor/flux)
+- [x] Tüm kodlar push edildi
+- [x] Tüm tag'ler push edildi
+- [x] Local git repo temizlendi (GITHUB_SETUP.md silindi)
 
 ## ⏳ Bekleyen İşlemler
 
-### 1. GitHub Repo Oluşturma
+### 1. crates.io Yayını
 
-Tarayıcıda yap:
-1. https://github.com/new adresine git
-2. Repository name: `flux`
-3. Public seç
-4. "Create repository" butonuna tıkla
+**Durum:** Paket hazır (14KB), token bekleniyor
 
-### 2. Local Repo'yu Push Etme
-
-Terminalde:
 ```bash
+# Token ile login
+cargo login <CRATES_IO_TOKEN>
+
+# Yayınla
 cd ~/projelerim/flux
-
-# Remote ekle (eğer ekli değilse)
-git remote add origin https://github.com/yunusgungor/flux.git
-
-# Push et
-git push -u origin master
-
-# Tüm tag'leri push et
-git push origin --tags
-```
-
-### 3. GitHub Release Oluşturma
-
-GitHub'da:
-1. Repo sayfasına git
-2. "Releases" sekmesi → "Create a new release"
-3. "Choose a tag" → v0.5.2 seç
-4. "Generate release notes" → "Publish release"
-
-### 4. crates.io Yayını (Opsiyonel)
-
-```bash
-cargo login
-# GitHub'dan aldığın token'i gir
-
 cargo publish
 ```
 
-### 5. Docker Hub Yayını (Opsiyonel)
+**Token Alma:**
+1. https://crates.io/login → GitHub ile giriş
+2. Account Settings → API Tokens
+3. New Token → Name: "Flux Publish" → Scopes: publish-update
+4. Token'i kopyala ve yukarıdaki komutta kullan
+
+### 2. Docker Hub Yayını (Opsiyonel)
 
 ```bash
 # Docker Hub'a giriş
 docker login
 
-# Tag'i güncelle
+# Tag oluştur
 docker tag flux-runner:v0.5.2 yunusgungor/flux-runner:v0.5.2
 docker tag flux-runner:v0.5.2 yunusgungor/flux-runner:latest
 
@@ -69,9 +49,37 @@ docker push yunusgungor/flux-runner:v0.5.2
 docker push yunusgungor/flux-runner:latest
 ```
 
-## 🎯 Yayın Sonrası
+### 3. GitHub Release Oluşturma
 
+GitHub'da:
+1. Repo sayfasına git → https://github.com/yunusgungor/flux
+2. "Releases" sekmesi → "Create a new release"
+3. "Choose a tag" → v0.5.2 seç
+4. "Generate release notes" → "Publish release"
+
+## 🎯 Hedef Platformlar
+
+| Platform | Durum | Komut/Link |
+|----------|-------|------------|
+| GitHub | ✅ | https://github.com/yunusgungor/flux |
+| crates.io | ⏳ | `cargo install flux-core` (token gerekli) |
+| Docker Hub | ⏳ | `docker pull yunusgungor/flux-runner` |
+
+## 📊 Proje Özeti
+
+| Özellik | Değer |
+|---------|-------|
+| **Versiyon** | v0.5.2 |
+| **Dil** | Rust (92.7%) |
+| **Lisans** | MIT |
+| **Git Tag'leri** | 8 adet |
+| **Binary Boyutu** | ~2MB (native), 139KB (WASM) |
+| **Docker Image** | 152MB |
+
+## 🚀 Sonraki Adımlar
+
+- [ ] crates.io yayını (token ile)
+- [ ] GitHub Release oluşturma
+- [ ] Docker Hub push (opsiyonel)
 - [ ] GitHub Actions CI/CD ekle
 - [ ] docs.rs doğrulama
-- [ ] crates.io doğrulama
-- [ ] Docker Hub doğrulama
