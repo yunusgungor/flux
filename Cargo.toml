@@ -1,8 +1,26 @@
 [package]
 name = "flux-core"
-version = "0.1.0"
+version = "0.5.0"
 edition = "2024"
 
+[features]
+default = ["native"]
+native = ["notify", "chrono"]
+wasm = []
+
 [dependencies]
-notify = "6.1"
-chrono = "0.4"
+notify = { version = "6.1", optional = true }
+chrono = { version = "0.4", optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# WASI için wasm-compatible kütüphaneler
+# Şimdilik std dışarıdan sağlanacak
+
+[[bin]]
+name = "flux-core"
+path = "src/main.rs"
+
+[[bin]]
+name = "flux-wasm"
+path = "src/wasm_main.rs"
+required-features = ["wasm"]
