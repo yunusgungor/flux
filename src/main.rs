@@ -1,12 +1,16 @@
-// flux-core v0.4.0
-// Dependency Management + Pre/Post Hooks
+// flux-core v0.5.0
+// Watch Mode + Dependency Management + Pre/Post Hooks
 
+use notify::{Config, Event, RecommendedWatcher, RecursiveMode, Watcher};
 use std::collections::{HashMap, HashSet};
 use std::env;
 use std::fs;
+use std::path::Path;
 use std::process::{exit, Command};
+use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::thread;
+use std::time::Duration;
 
 #[derive(Debug, Clone)]
 struct Task {
@@ -29,7 +33,7 @@ struct TaskResult {
 fn main() {
     let args: Vec<String> = env::args().collect();
 
-    println!("🚀 Flux v0.4.0 - Task Runner (Dependencies + Hooks)");
+    println!("🚀 Flux v0.5.0 - Task Runner (Watch Mode + Dependencies + Hooks)");
     println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 
     if args.len() < 2 || args[1] == "help" || args[1] == "--help" || args[1] == "-h" {
@@ -43,6 +47,19 @@ fn main() {
     // v0.4.0: Dependency graph visualization
     if task_input == "graph" {
         show_dependency_graph();
+        exit(0);
+    }
+
+    // v0.5.0: Watch mode
+    if task_input == "watch" {
+        if task_args.is_empty() {
+            eprintln!("❌ Kullanım: flux watch <task> [dirs...]");
+            eprintln!("Örnek: flux watch build src/ tests/");
+            exit(1);
+        }
+        let task_to_watch = &task_args[0];
+        let dirs_to_watch: Vec<String> = task_args.iter().skip(1).cloned().collect();
+        watch_mode(task_to_watch, &dirs_to_watch);
         exit(0);
     }
 
@@ -81,18 +98,22 @@ fn show_help() {
     println!("Kullanım: flux <task> [args...]");
     println!("          flux <task1,task2,...> [args...]  (Paralel)");
     println!("          flux <task> --dry-run             (Simülasyon)");
+    println!("          flux watch <task> [dirs...]       (Watch Mode - v0.5.0)");
     println!("");
     println!("Komutlar:");
     println!("  flux help              - Bu yardım mesajı");
     println!("  flux runners           - Tüm runner'ları listele");
-    println!("  flux graph             - Dependency graph göster (v0.4.0)");
+    println!("  flux graph             - Dependency graph göster");
+    println!("  flux watch <task>      - Dosya değişikliklerini izle ve task çalıştır (v0.5.0)");
     println!("  flux <task>            - Task'i çalıştır (dependency'ler otomatik)");
     println!("  flux <task> --dry-run  - Çalıştırmadan planı göster");
     println!("");
     println!("Örnekler:");
     println!("  flux build");
-    println!("  flux publish --dry-run # Dependency'leri göster, çalıştırma");
+    println!("  flux build --release");
     println!("  flux build,test        # Paralel");
+    println!("  flux watch build src/  # Watch mode (v0.5.0)");
+    println!("  flux watch test .      # Tüm dizini izle");
     println!("");
     println!("Config: flux.yaml");
 }
@@ -540,4 +561,104 @@ fn extract_value(line: &str, prefix: &str) -> String {
         .trim_matches('"')
         .trim_matches('\'')
         .to_string()
+}
+
+// v0.5.0: Watch Mode - Dosya değişikliklerini izle ve task çalıştır
+fn watch_mode(task_name: &str, dirs: &[String]) {
+    println!("👁️  Watch Mode (v0.5.0)");
+    println!("📝 İzlenecek task: {}", task_name);
+    println!("📁 İzlenecek dizinler: {:?}", dirs);
+    println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+
+    // Varsayılan dizinler
+    let watch_dirs: Vec<&Path> = if dirs.is_empty() {
+        vec![Path::new(".")]
+    } else {
+        dirs.iter().map(|d| Path::new(d)).collect()
+    };
+
+    // Dizinlerin varlığını kontrol et
+    for dir in &watch_dirs {
+        if !dir.exists() {
+            eprintln!("❌ Dizin bulunamadı: {:?}", dir);
+            exit(1);
+        }
+    }
+
+    // İlk çalıştırma
+    println!("🚀 İlk çalıştırma...");
+    let _ = run_task_with_dependencies(task_name, &[], false, &mut HashSet::new());
+
+    println!("");
+    println!("💭 Dosya değişiklikleri izleniyor... (Ctrl+C ile çık)");
+    println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+
+    // Kanal oluştur
+    let (tx, rx) = channel::<Result<Event, notify::Error>>();
+
+    // Watcher oluştur
+    let mut watcher: RecommendedWatcher = Watcher::new(
+        tx,
+        Config::default().with_poll_interval(Duration::from_secs(1)),
+    )
+    .expect("Watcher oluşturulamadı");
+
+    // Dizinleri izlemeye başla
+    for dir in &watch_dirs {
+        watcher
+            .watch(dir, RecursiveMode::Recursive)
+            .expect(&format!("Dizin izlenemedi: {:?}", dir));
+    }
+
+    let mut last_run = std::time::Instant::now();
+    let debounce_duration = Duration::from_secs(2);
+
+    // Olayları dinle
+    loop {
+        match rx.recv() {
+            Ok(Ok(event)) => {
+                // Sadece ilgili olayları işle
+                match event.kind {
+                    notify::EventKind::Modify(_) | notify::EventKind::Create(_) => {
+                        let paths: Vec<_> = event.paths.iter()
+                            .filter_map(|p| p.file_name())
+                            .filter_map(|n| n.to_str())
+                            .collect();
+                        
+                        if !paths.is_empty() {
+                            // Debounce kontrolü
+                            if last_run.elapsed() >= debounce_duration {
+                                println!("");
+                                println!("🔄 Değişiklik tespit edildi: {:?}", paths);
+                                println!("⏰ {}", chrono::Local::now().format("%H:%M:%S"));
+                                println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+
+                                // Task'i çalıştır
+                                let _ = run_task_with_dependencies(
+                                    task_name,
+                                    &[],
+                                    false,
+                                    &mut HashSet::new(),
+                                );
+
+                                last_run = std::time::Instant::now();
+
+                                println!("");
+                                println!("💭 İzlemeye devam ediliyor...");
+                                println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            Ok(Err(e)) => {
+                eprintln!("⚠️ Watch error: {:?}", e);
+            }
+            Err(e) => {
+                eprintln!("❌ Kanal hatası: {:?}", e);
+                break;
+            }
+        }
+    }
 }
