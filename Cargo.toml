@@ -2,6 +2,24 @@
 name = "flux-core"
 version = "0.5.2"
 edition = "2021"
+authors = ["Yunus Gungor <mail@yunusgungor.com>"]
+description = "Declarative task runner with dependency management, parallel execution, and watch mode"
+license = "MIT"
+repository = "https://github.com/yunusgungor/flux"
+homepage = "https://github.com/yunusgungor/flux"
+documentation = "https://docs.rs/flux-core"
+readme = "README.md"
+keywords = ["task-runner", "build-tool", "workflow", "automation", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+exclude = [
+    "target/",
+    ".git/",
+    ".gitignore",
+    "Dockerfile",
+    "docker-compose.yml",
+    ".dockerignore",
+    "examples/",
+]
 
 [features]
 default = ["native"]
@@ -13,8 +31,6 @@ notify = { version = "6.1", optional = true }
 chrono = { version = "0.4", optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-# WASI için wasm-compatible kütüphaneler
-# Şimdilik std dışarıdan sağlanacak
 
 [[bin]]
 name = "flux-core"
