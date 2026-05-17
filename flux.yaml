@@ -17,6 +17,16 @@ check:
   description: "Derleme kontrolü (hızlı)"
   runner: "cargo"
 
+fmt:
+  command: "cargo fmt"
+  description: "Kodu formatla"
+  runner: "cargo"
+
+clippy:
+  command: "cargo clippy"
+  description: "Clippy lint kontrolü"
+  runner: "cargo"
+
 # JavaScript/Node task'leri (D003)
 npm-build:
   command: "npm run build"
