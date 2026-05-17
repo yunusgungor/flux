@@ -1,0 +1,26 @@
+# Flux v0.0.4 - Task Configuration
+# D004 Fix: Basitleştirilmiş YAML yapısı
+
+build:
+  command: "cargo build --release"
+  description: "Release build al"
+
+test:
+  command: "cargo test"
+  description: "Testleri çalıştır"
+
+clean:
+  command: "cargo clean"
+  description: "Build artefaktlarını temizle"
+
+run:
+  command: "cargo run"
+  description: "Uygulamayı çalıştır"
+
+check:
+  command: "cargo check"
+  description: "Derleme kontrolü (hızlı)"
+
+fmt:
+  command: "cargo fmt"
+  description: "Kodu formatla"
