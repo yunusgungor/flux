@@ -1,130 +1,121 @@
-# Flux Task Runner
+# Flux
 
-Declarative task runner with dependency management, written in Rust.
+[![Rust](https://img.shields.io/badge/rust-%23000000.svg?style=flat&logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-v0.5.2-blue.svg)](https://github.com/yunusgungor/flux/releases)
 
-## Features
-
-- **Declarative YAML config** - Define tasks in `flux.yaml`
-- **Dependency management** - Automatic task ordering with `depends_on`
-- **Parallel execution** - Run multiple tasks simultaneously
-- **Watch mode** - Auto-run on file changes
-- **Pre/Post hooks** - Execute commands before/after tasks
-- **Multi-language support** - Works with cargo, npm, make, go, python
-- **WebAssembly** - WASM target for edge runtimes
-- **Docker support** - Containerized deployment
-
-## Installation
-
-### Native
+> Declarative task runner with dependency management. Modern alternative to Makefile and package.json scripts.
 
 ```bash
-# Clone
-git clone https://github.com/yunusgungor/flux
-cd flux
+flux build        # Run task
+flux build,test   # Run in parallel
+flux watch build  # Watch for changes
+```
 
-# Build
-cargo build --release
+## Quick Start
 
+```bash
 # Install
-sudo cp target/release/flux-core /usr/local/bin/flux
-```
+cargo install flux-core
 
-### Docker
-
-```bash
-# Build image
-docker build -t flux-runner .
-
-# Run
-docker run --rm -v $(pwd):/workspace flux-runner help
-```
-
-### Docker Compose
-
-```bash
-# Using compose
-docker-compose run --rm flux help
-docker-compose run --rm flux-node build
-docker-compose run --rm flux-rust test
-```
-
-## Usage
-
-```bash
-# Show help
-flux help
-
-# Run single task
-flux build
-
-# Run with dependencies (auto-resolved)
-flux publish
-
-# Parallel execution
-flux build,test
-
-# Watch mode
-flux watch build .
-
-# Dry run
-flux publish --dry-run
-
-# Dependency graph
-flux graph
-```
-
-## Configuration
-
-Create `flux.yaml` in your project root:
-
-```yaml
+# Create config
+cat > flux.yaml << 'EOF'
 build:
   command: "cargo build --release"
-  description: "Release build"
   runner: "cargo"
 
 test:
   command: "cargo test"
-  description: "Run tests"
-  runner: "cargo"
   depends_on: ["build"]
+EOF
+
+# Run
+flux build
+flux test   # Runs build first, then test
+```
+
+## Features
+
+| Feature | Command | Description |
+|---------|---------|-------------|
+| 📝 Declarative | `flux.yaml` | Define tasks in YAML |
+| 🔗 Dependencies | `depends_on` | Automatic task ordering |
+| ⚡ Parallel | `flux build,test` | Run multiple tasks at once |
+| 👁️ Watch | `flux watch build` | Auto-run on file changes |
+| 🪝 Hooks | `pre_hook` / `post_hook` | Execute before/after |
+| 🌐 Multi-lang | `cargo`, `npm`, `make` | Works with any runner |
+| 🐳 Docker | `flux-runner` | Containerized deployment |
+| 🚀 WASM | `flux-wasm` | Edge runtime support |
+
+## Usage
+
+```bash
+flux <task>              # Run single task
+flux <t1,t2,t3>          # Run parallel
+flux watch <task> [dir]  # Watch mode
+flux <task> --dry-run    # Simulate
+flux graph               # Show dependency tree
+flux runners             # List all runners
+```
+
+## Configuration Example
+
+```yaml
+dev:
+  command: "cargo run"
+  description: "Start dev server"
+
+build:
+  command: "cargo build --release"
+  depends_on: ["test"]
+  pre_hook: "echo 'Building...'"
+
+test:
+  command: "cargo test"
+  runner: "cargo"
 
 publish:
   command: "cargo publish"
-  description: "Publish to crates.io"
-  runner: "cargo"
-  depends_on: ["test"]
-  pre_hook: "echo 'Publishing...'"
+  depends_on: ["build", "lint"]
   post_hook: "echo 'Published!'"
 ```
 
-## Docker Examples
+## Installation
 
-### Node.js Project
+### Cargo
 ```bash
-cd examples/node-project
-docker run --rm -v $(pwd):/workspace flux-runner build
+cargo install flux-core
 ```
 
-### Rust Project
+### Docker
 ```bash
-cd examples/rust-project
-docker run --rm -v $(pwd):/workspace flux-runner test
+docker run --rm -v $(pwd):/workspace ghcr.io/yunusgungor/flux:latest help
 ```
 
-## Version History
+### From Source
+```bash
+git clone https://github.com/yunusgungor/flux.git
+cd flux && cargo build --release
+sudo cp target/release/flux-core /usr/local/bin/flux
+```
 
-| Version | Date | Feature |
-|---------|------|---------|
-| v0.0.4 | 2026-05-18 | Shell prototype |
-| v0.1.0 | 2026-05-18 | Rust core |
-| v0.2.0 | 2026-05-18 | Multi-language |
-| v0.3.0 | 2026-05-18 | Parallel execution |
-| v0.4.0 | 2026-05-18 | Dependencies + Hooks |
-| v0.5.0 | 2026-05-18 | Watch mode |
-| v0.5.1-wasm | 2026-05-18 | WebAssembly |
-| v0.5.2 | 2026-05-18 | Docker deployment |
+## Why Flux?
+
+| | Make | npm | Flux |
+|---|------|-----|------|
+| Syntax | Complex | JSON-only | YAML |
+| Dependencies | Limited | ❌ | ✅ DAG |
+| Parallel | ❌ | ❌ | ✅ |
+| Watch | ❌ | Needs tool | ✅ Built-in |
+| Multi-lang | ✅ | ❌ JS-only | ✅ |
+
+## Documentation
+
+- [Full Documentation](https://docs.rs/flux-core)
+- [Docker Guide](docs/docker.md)
+- [WASM Guide](docs/wasm.md)
+- [Examples](examples/)
 
 ## License
 
-MIT
+MIT © [Yunus Güngör](https://github.com/yunusgungor)
