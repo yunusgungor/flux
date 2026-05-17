@@ -1,26 +1,72 @@
-# Flux v0.0.4 - Task Configuration
-# D004 Fix: Basitleştirilmiş YAML yapısı
+# Flux v0.2.0 - Multi-language Task Configuration
+# D003 Fix: Farklı build sistemleri desteği
 
+# Rust task'leri
 build:
   command: "cargo build --release"
   description: "Release build al"
+  runner: "cargo"
 
 test:
   command: "cargo test"
   description: "Testleri çalıştır"
-
-clean:
-  command: "cargo clean"
-  description: "Build artefaktlarını temizle"
-
-run:
-  command: "cargo run"
-  description: "Uygulamayı çalıştır"
+  runner: "cargo"
 
 check:
   command: "cargo check"
   description: "Derleme kontrolü (hızlı)"
+  runner: "cargo"
 
-fmt:
-  command: "cargo fmt"
-  description: "Kodu formatla"
+# JavaScript/Node task'leri (D003)
+npm-build:
+  command: "npm run build"
+  description: "npm build script'ini çalıştır"
+  runner: "npm"
+
+npm-test:
+  command: "npm test"
+  description: "npm test'lerini çalıştır"
+  runner: "npm"
+
+npm-install:
+  command: "npm install"
+  description: "Bağımlılıkları yükle"
+  runner: "npm"
+
+# Go task'leri (D003)
+go-build:
+  command: "go build -o bin/app"
+  description: "Go binary oluştur"
+  runner: "go"
+
+go-test:
+  command: "go test ./..."
+  description: "Go test'lerini çalıştır"
+  runner: "go"
+
+go-run:
+  command: "go run main.go"
+  description: "Go uygulamasını çalıştır"
+  runner: "go"
+
+# Make task'leri (D003)
+make:
+  command: "make"
+  description: "Varsayılan make target'ı"
+  runner: "make"
+
+make-clean:
+  command: "make clean"
+  description: "Make clean çalıştır"
+  runner: "make"
+
+# Python task'leri (D003)
+py-test:
+  command: "pytest"
+  description: "Python test'lerini çalıştır"
+  runner: "python"
+
+py-run:
+  command: "python main.py"
+  description: "Python uygulamasını çalıştır"
+  runner: "python"
